@@ -1,0 +1,314 @@
+{
+  "marketZones": [
+    {
+      "id": "zone-nehru-place",
+      "slug": "nehru-place",
+      "name": "Nehru Place",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "latitude": 28.5494,
+      "longitude": 77.2526,
+      "commonTrapNote": "Shopkeepers verbally quote without 18% GST. Always ask: 'Bhaiyya, GST bill ke sath final kitna?'",
+      "typicalCardFee": 2
+    },
+    {
+      "id": "zone-lamington-road",
+      "slug": "lamington-road",
+      "name": "Lamington Road",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "latitude": 18.9614,
+      "longitude": 72.8173,
+      "commonTrapNote": "Open-box units often passed as sealed. Inspect the manufacturer tamper-proof tape before paying.",
+      "typicalCardFee": 1.5
+    },
+    {
+      "id": "zone-sp-road",
+      "slug": "sp-road",
+      "name": "SP Road",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "latitude": 12.9667,
+      "longitude": 77.5833,
+      "commonTrapNote": "Separate rates for Cash/UPI vs Credit Card. Cash discount is common, but insist on serial-numbered invoice.",
+      "typicalCardFee": 2
+    }
+  ],
+  "shops": [
+    {
+      "id": "shop-cost-to-cost",
+      "marketZoneId": "zone-nehru-place",
+      "name": "Cost to Cost Computer",
+      "buildingOrBlock": "Modi Tower, Ground Floor",
+      "shopNumber": "Shop 104-106",
+      "phone": "+91 11 2646 5500",
+      "isVerified": true,
+      "reputationScore": 4.8
+    },
+    {
+      "id": "shop-computer-empire",
+      "marketZoneId": "zone-nehru-place",
+      "name": "Computer Empire",
+      "buildingOrBlock": "Chiranjiv Tower, First Floor",
+      "shopNumber": "Shop 102",
+      "phone": "+91 11 4160 8820",
+      "isVerified": true,
+      "reputationScore": 4.6
+    },
+    {
+      "id": "shop-smc-delhi",
+      "marketZoneId": "zone-nehru-place",
+      "name": "SMC International",
+      "buildingOrBlock": "B-Block, Nehru Place",
+      "shopNumber": "Shop 208",
+      "phone": "+91 11 2621 1133",
+      "isVerified": true,
+      "reputationScore": 4.7
+    },
+    {
+      "id": "shop-prime-abgb",
+      "marketZoneId": "zone-lamington-road",
+      "name": "Prime ABGB",
+      "buildingOrBlock": "Simlim Square, 1st Floor",
+      "shopNumber": "Shop 106",
+      "phone": "+91 22 2389 4444",
+      "isVerified": true,
+      "reputationScore": 4.9
+    },
+    {
+      "id": "shop-cassette-world",
+      "marketZoneId": "zone-lamington-road",
+      "name": "Cassette World",
+      "buildingOrBlock": "Tara Temple Lane",
+      "shopNumber": "Shop 12",
+      "phone": "+91 22 2382 1212",
+      "isVerified": true,
+      "reputationScore": 4.4
+    },
+    {
+      "id": "shop-ankit-infotech",
+      "marketZoneId": "zone-sp-road",
+      "name": "Ankit Infotech (PC Studio)",
+      "buildingOrBlock": "Silver Jubilee Building",
+      "shopNumber": "Shop 22",
+      "phone": "+91 80 2221 4455",
+      "isVerified": true,
+      "reputationScore": 4.8
+    },
+    {
+      "id": "shop-golchha",
+      "marketZoneId": "zone-sp-road",
+      "name": "Golchha Inter Trade",
+      "buildingOrBlock": "Golchha Complex, SP Road",
+      "shopNumber": "Shop 5-6",
+      "phone": "+91 80 4122 3344",
+      "isVerified": true,
+      "reputationScore": 4.6
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-gpu",
+      "slug": "graphics-cards",
+      "name": "Graphics Cards",
+      "icon": "Cpu"
+    },
+    {
+      "id": "cat-cpu",
+      "slug": "processors",
+      "name": "Processors",
+      "icon": "Layers"
+    },
+    {
+      "id": "cat-ssd",
+      "slug": "storage-ssds",
+      "name": "SSDs & Storage",
+      "icon": "HardDrive"
+    },
+    {
+      "id": "cat-ram",
+      "slug": "memory-ram",
+      "name": "RAM & Memory",
+      "icon": "Server"
+    },
+    {
+      "id": "cat-board",
+      "slug": "motherboards",
+      "name": "Motherboards",
+      "icon": "LayoutGrid"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-rtx-4060",
+      "slug": "geforce-rtx-4060-8gb",
+      "categoryId": "cat-gpu",
+      "brand": "ZOTAC",
+      "name": "GeForce RTX 4060 Twin Edge 8GB GDDR6",
+      "modelNumber": "ZT-D40600E-10M",
+      "standardGSTRate": 18,
+      "typicalMsrp": 29500,
+      "warrantyYears": 3
+    },
+    {
+      "id": "item-ryzen-7600x",
+      "slug": "amd-ryzen-5-7600x",
+      "categoryId": "cat-cpu",
+      "brand": "AMD",
+      "name": "Ryzen 5 7600X 6-Core 12-Thread Processor",
+      "modelNumber": "100-100000593WOF",
+      "standardGSTRate": 18,
+      "typicalMsrp": 21900,
+      "warrantyYears": 3
+    },
+    {
+      "id": "item-samsung-980pro-1tb",
+      "slug": "samsung-980-pro-1tb-nvme",
+      "categoryId": "cat-ssd",
+      "brand": "Samsung",
+      "name": "980 PRO PCIe 4.0 NVMe M.2 1TB SSD",
+      "modelNumber": "MZ-V8P1T0BW",
+      "standardGSTRate": 18,
+      "typicalMsrp": 9800,
+      "warrantyYears": 5
+    },
+    {
+      "id": "item-crucial-ddr5-16gb",
+      "slug": "crucial-16gb-ddr5-4800mhz",
+      "categoryId": "cat-ram",
+      "brand": "Crucial",
+      "name": "16GB DDR5 4800MHz Desktop RAM",
+      "modelNumber": "CT16G48C40U5",
+      "standardGSTRate": 18,
+      "typicalMsrp": 4600,
+      "warrantyYears": 10
+    },
+    {
+      "id": "item-gigabyte-b650m",
+      "slug": "gigabyte-b650m-gaming-wifi",
+      "categoryId": "cat-board",
+      "brand": "Gigabyte",
+      "name": "B650M Gaming WiFi DDR5 Motherboard",
+      "modelNumber": "B650M-GAMING-WIFI",
+      "standardGSTRate": 18,
+      "typicalMsrp": 11900,
+      "warrantyYears": 3
+    }
+  ],
+  "priceReports": [
+    {
+      "id": "rep-np-1",
+      "itemId": "item-rtx-4060",
+      "shopId": "shop-cost-to-cost",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 22800,
+      "finalPriceWithTax": 26900,
+      "includesGst": true,
+      "cashDiscountGiven": true,
+      "cardSurchargeFee": 0,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.98,
+      "corroborationScore": 0.95,
+      "isOutlier": false,
+      "reportedAt": "2026-11-28T06:13:04.654Z",
+      "createdAt": "2026-11-28T06:13:04.654Z"
+    },
+    {
+      "id": "rep-np-2",
+      "itemId": "item-rtx-4060",
+      "shopId": "shop-computer-empire",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 23000,
+      "finalPriceWithTax": 27140,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 0,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.95,
+      "corroborationScore": 0.9,
+      "isOutlier": false,
+      "reportedAt": "2026-11-28T03:43:04.654Z",
+      "createdAt": "2026-11-28T03:43:04.654Z"
+    },
+    {
+      "id": "rep-np-3",
+      "itemId": "item-rtx-4060",
+      "shopId": "shop-smc-delhi",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 23200,
+      "finalPriceWithTax": 27376,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 2,
+      "stockStatus": "LOW_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.88,
+      "corroborationScore": 0.85,
+      "isOutlier": false,
+      "reportedAt": "2026-11-27T19:43:04.654Z",
+      "createdAt": "2026-11-27T19:43:04.654Z"
+    },
+    {
+      "id": "rep-lr-1",
+      "itemId": "item-rtx-4060",
+      "shopId": "shop-prime-abgb",
+      "marketZoneId": "zone-lamington-road",
+      "basePrice": 23100,
+      "finalPriceWithTax": 27258,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 1.5,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.96,
+      "corroborationScore": 0.92,
+      "isOutlier": false,
+      "reportedAt": "2026-11-28T04:43:04.654Z",
+      "createdAt": "2026-11-28T04:43:04.654Z"
+    },
+    {
+      "id": "rep-np-cpu-1",
+      "itemId": "item-ryzen-7600x",
+      "shopId": "shop-cost-to-cost",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 16800,
+      "finalPriceWithTax": 19824,
+      "includesGst": true,
+      "cashDiscountGiven": true,
+      "cardSurchargeFee": 0,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.97,
+      "corroborationScore": 0.95,
+      "isOutlier": false,
+      "reportedAt": "2026-11-28T05:43:04.654Z",
+      "createdAt": "2026-11-28T05:43:04.654Z"
+    },
+    {
+      "id": "rep-sp-ssd-1",
+      "itemId": "item-samsung-980pro-1tb",
+      "shopId": "shop-ankit-infotech",
+      "marketZoneId": "zone-sp-road",
+      "basePrice": 7400,
+      "finalPriceWithTax": 8732,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 0,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.95,
+      "corroborationScore": 0.9,
+      "isOutlier": false,
+      "reportedAt": "2026-11-28T02:43:04.654Z",
+      "createdAt": "2026-11-28T02:43:04.654Z"
+    }
+  ]
+}
