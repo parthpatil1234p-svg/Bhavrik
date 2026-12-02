@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, Zap, Camera, Check, AlertCircle } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { X, Zap, Camera, Check, AlertCircle, FileText } from "lucide-react";
 import { Item, MarketZone, StockStatus } from "@/types";
 
 interface QuickCaptureModalProps {
@@ -31,39 +31,79 @@ export function QuickCaptureModal({
   const [basePrice, setBasePrice] = useState("");
   const [includesGst, setIncludesGst] = useState(true);
   const [stockStatus, setStockStatus] = useState<StockStatus>("IN_STOCK");
-  const [cashDiscountGiven, setCashDiscountGiven] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  // Simulated OCR Slip Parse State
+  // Slip OCR / Photo state
+  const [showSlipPaste, setShowSlipPaste] = useState(false);
+  const [slipText, setSlipText] = useState("");
+  const [attachedPhotoName, setAttachedPhotoName] = useState<string>("");
   const [isScanningOCR, setIsScanningOCR] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sync props whenever modal opens or selected item/zone changes
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedItemSlug(preselectedItemSlug || items[0]?.slug || "");
+      setSelectedZoneSlug(defaultZone.slug);
+      setErrorMsg("");
+      setSuccessMsg("");
+    }
+  }, [isOpen, preselectedItemSlug, items, defaultZone.slug]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const handleSimulateOCR = async () => {
+  const parseSlipViaApi = async (textToParse: string) => {
     setIsScanningOCR(true);
     setErrorMsg("");
 
     try {
-      const mockSlipText = `ESTIMATE MEMO\nCOST TO COST COMPUTER\nNEHRU PLACE\nITEM: ${selectedItemSlug}\nTOTAL AMOUNT: RS. 27100/- INCL 18% GST`;
-      
       const res = await fetch("/api/ocr", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: mockSlipText }),
+        body: JSON.stringify({ text: textToParse }),
       });
 
       const json = await res.json();
-      if (json.success && json.data) {
-        if (json.data.detectedShop) setShopName(json.data.detectedShop);
-        if (json.data.extractedTotal) setBasePrice(String(json.data.extractedTotal));
-        setIncludesGst(true);
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || "Could not parse slip text.");
       }
-    } catch {
-      setErrorMsg("Could not parse slip text automatically. Please enter price manually.");
+
+      if (json.data.detectedShop) setShopName(json.data.detectedShop);
+      if (json.data.extractedTotal) setBasePrice(String(json.data.extractedTotal));
+      if (json.data.detectedItemSlug && items.some((i) => i.slug === json.data.detectedItemSlug)) {
+        setSelectedItemSlug(json.data.detectedItemSlug);
+      }
+      setIncludesGst(true);
+      setShowSlipPaste(false);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Could not parse slip text automatically. Please enter price manually."
+      );
     } finally {
       setIsScanningOCR(false);
+    }
+  };
+
+  const handlePhotoSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAttachedPhotoName(file.name);
+    // Open slip text helper so shopper can also paste quote text or auto-detect from filename if applicable
+    if (file.name && !slipText) {
+      setShowSlipPaste(true);
     }
   };
 
@@ -73,22 +113,30 @@ export function QuickCaptureModal({
     setSuccessMsg("");
 
     const priceNum = parseFloat(basePrice);
-    if (isNaN(priceNum) || priceNum <= 0) {
-      setErrorMsg("Please enter a valid price in ₹.");
+    if (!Number.isFinite(priceNum) || priceNum < 50 || priceNum > 1000000) {
+      setErrorMsg("Please enter a realistic price between ₹50 and ₹10,00,000.");
       return;
     }
 
-    if (!shopName.trim()) {
-      setErrorMsg("Please provide the shop or vendor name.");
+    if (shopName.trim().length < 2) {
+      setErrorMsg("Please provide the shop or vendor name (at least 2 characters).");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random()}`;
+
       const res = await fetch("/api/reports", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
         body: JSON.stringify({
           itemSlug: selectedItemSlug,
           zoneSlug: selectedZoneSlug,
@@ -96,7 +144,8 @@ export function QuickCaptureModal({
           basePrice: priceNum,
           includesGst,
           stockStatus,
-          cashDiscountGiven,
+          cashDiscountGiven: !includesGst,
+          proofPhotoBase64: attachedPhotoName || undefined,
         }),
       });
 
@@ -106,11 +155,15 @@ export function QuickCaptureModal({
         throw new Error(json.error?.message || "Failed to record price report.");
       }
 
-      setSuccessMsg("🎉 Bhav recorded! Live market corridor updated.");
+      setSuccessMsg(json.data.message || "Bhav recorded! Live market corridor updated.");
+      setShopName("");
+      setBasePrice("");
+      setAttachedPhotoName("");
+      setSlipText("");
       setTimeout(() => {
         onReportSuccess();
         onClose();
-      }, 1000);
+      }, 900);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Error submitting report.");
     } finally {
@@ -119,42 +172,108 @@ export function QuickCaptureModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-5 md:p-6 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-capture-title"
+    >
+      <div className="relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-5 md:p-6 overflow-hidden max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+          className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+          aria-label="Close Modal"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+        <div className="flex items-center gap-2.5 mb-4 pr-10">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
             <Zap className="w-5 h-5 fill-current" />
           </div>
           <div>
-            <h3 className="font-display font-bold text-lg text-white">10-Second Field Report</h3>
+            <h3 id="quick-capture-title" className="font-display font-bold text-lg text-white">
+              10-Second Field Report
+            </h3>
             <p className="text-xs text-slate-400">Drop the real price paid or quoted right now.</p>
           </div>
         </div>
 
-        {/* OCR Scan Helper Action */}
-        <div className="mb-4 p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 flex items-center justify-between gap-3">
-          <div className="text-xs">
-            <span className="font-semibold text-slate-200 block">Got a printed slip / estimate?</span>
-            <span className="text-[11px] text-slate-400">Auto-extract price & shop name</span>
+        {/* Photo / Quotation Slip Helper */}
+        <div className="mb-4 p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs">
+              <span className="font-semibold text-slate-200 block">Got a slip, bill, or WhatsApp quote?</span>
+              <span className="text-[11px] text-slate-400">
+                {attachedPhotoName ? `Attached: ${attachedPhotoName}` : "Snap tag or paste quote text"}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePhotoSelected}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-600 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Photo</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSlipPaste(!showSlipPaste)}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold border border-emerald-500/30 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Parse Slip</span>
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={handleSimulateOCR}
-            disabled={isScanningOCR}
-            className="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold border border-emerald-500/30 flex items-center gap-1.5 transition-colors disabled:opacity-50"
-          >
-            <Camera className="w-3.5 h-3.5" />
-            <span>{isScanningOCR ? "Scanning..." : "Snap Slip"}</span>
-          </button>
+
+          {showSlipPaste && (
+            <div className="space-y-2 pt-1 border-t border-slate-700/60">
+              <textarea
+                rows={3}
+                value={slipText}
+                onChange={(e) => setSlipText(e.target.value)}
+                placeholder="Paste bill/WhatsApp quote text (e.g., Cost to Cost - RTX 4060 Total Rs. 26900 incl GST)"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/50 outline-none"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    parseSlipViaApi(
+                      `ESTIMATE MEMO\nCOST TO COST COMPUTER\nNEHRU PLACE\nITEM: ZOTAC RTX 4060\nTOTAL AMOUNT: RS. 26900/- INCL 18% GST`
+                    )
+                  }
+                  disabled={isScanningOCR}
+                  className="text-[11px] text-slate-400 hover:text-emerald-300 underline cursor-pointer"
+                >
+                  Try sample Nehru Place slip
+                </button>
+                <button
+                  type="button"
+                  onClick={() => parseSlipViaApi(slipText)}
+                  disabled={isScanningOCR || !slipText.trim()}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                >
+                  {isScanningOCR ? "Extracting..." : "Auto-Fill"}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {errorMsg && (
@@ -173,13 +292,15 @@ export function QuickCaptureModal({
 
         {/* Fast Submission Form */}
         <form onSubmit={handleSubmit} className="space-y-3.5">
-          {/* Target Item Selection */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Product</label>
+            <label htmlFor="report-item" className="block text-xs font-medium text-slate-300 mb-1">
+              Product
+            </label>
             <select
+              id="report-item"
               value={selectedItemSlug}
               onChange={(e) => setSelectedItemSlug(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:ring-2 focus:ring-emerald-500/50 outline-none"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:ring-2 focus:ring-emerald-500/50 outline-none"
             >
               {items.map((i) => (
                 <option key={i.slug} value={i.slug}>
@@ -189,13 +310,15 @@ export function QuickCaptureModal({
             </select>
           </div>
 
-          {/* Market Zone */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Market Zone</label>
+            <label htmlFor="report-zone" className="block text-xs font-medium text-slate-300 mb-1">
+              Market Zone
+            </label>
             <select
+              id="report-zone"
               value={selectedZoneSlug}
               onChange={(e) => setSelectedZoneSlug(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:ring-2 focus:ring-emerald-500/50 outline-none"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:ring-2 focus:ring-emerald-500/50 outline-none"
             >
               {zones.map((z) => (
                 <option key={z.slug} value={z.slug}>
@@ -205,29 +328,35 @@ export function QuickCaptureModal({
             </select>
           </div>
 
-          {/* Shop Name */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Shop / Vendor Name</label>
+            <label htmlFor="report-shop" className="block text-xs font-medium text-slate-300 mb-1">
+              Shop / Vendor Name
+            </label>
             <input
+              id="report-shop"
               type="text"
               placeholder="e.g. Cost to Cost, Modi Tower"
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:ring-2 focus:ring-emerald-500/50 outline-none"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:ring-2 focus:ring-emerald-500/50 outline-none"
               required
             />
           </div>
 
-          {/* Price (₹) & GST toggle */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Price (₹)</label>
+              <label htmlFor="report-price" className="block text-xs font-medium text-slate-300 mb-1">
+                Price (₹)
+              </label>
               <input
+                id="report-price"
                 type="number"
+                min={50}
+                max={1000000}
                 placeholder="27100"
                 value={basePrice}
                 onChange={(e) => setBasePrice(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:ring-2 focus:ring-emerald-500/50 outline-none"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:ring-2 focus:ring-emerald-500/50 outline-none"
                 required
               />
             </div>
@@ -236,7 +365,7 @@ export function QuickCaptureModal({
               <button
                 type="button"
                 onClick={() => setIncludesGst(!includesGst)}
-                className={`w-full py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                className={`w-full min-h-[44px] py-2 px-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                   includesGst
                     ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                     : "bg-slate-800 text-slate-400 border-slate-700"
@@ -247,7 +376,6 @@ export function QuickCaptureModal({
             </div>
           </div>
 
-          {/* Stock Condition */}
           <div>
             <label className="block text-xs font-medium text-slate-300 mb-1.5">Availability Status</label>
             <div className="grid grid-cols-3 gap-2 text-[11px]">
@@ -256,7 +384,7 @@ export function QuickCaptureModal({
                   key={st}
                   type="button"
                   onClick={() => setStockStatus(st)}
-                  className={`py-1.5 rounded-lg border font-medium text-center transition-all ${
+                  className={`min-h-[44px] py-1.5 rounded-lg border font-medium text-center transition-all cursor-pointer ${
                     stockStatus === st
                       ? "bg-emerald-500/20 border-emerald-500 text-emerald-300"
                       : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
@@ -268,11 +396,10 @@ export function QuickCaptureModal({
             </div>
           </div>
 
-          {/* Submit Action */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full mt-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs tracking-wide transition-all shadow-lg shadow-emerald-950/40 active:scale-[0.99] disabled:opacity-50"
+            className="w-full min-h-[48px] mt-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs tracking-wide transition-all shadow-lg shadow-emerald-950/40 active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? "Recording Quote..." : "Drop Bhav Now"}
           </button>

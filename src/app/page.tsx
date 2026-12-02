@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Search, Zap, ShieldCheck, TrendingUp, Layers, CheckCircle, Store, AlertTriangle } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Search, TrendingUp, Store, AlertTriangle, RefreshCw } from "lucide-react";
 import { MarketZone, Category, Item, ComputedPriceBand } from "@/types";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
@@ -23,68 +23,105 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [items, setItems] = useState<ItemWithCorridor[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [debouncedQuery, setDebouncedQuery] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [fetchError, setFetchError] = useState<string>("");
 
   // Modal States
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [reportPreselectedSlug, setReportPreselectedSlug] = useState<string | undefined>();
   const [shieldItemSlug, setShieldItemSlug] = useState<string | null>(null);
 
-  // Fetch initial market zones
+  // Debounce search input (200ms) for smooth responsiveness without request storms
   useEffect(() => {
-    async function loadZones() {
-      try {
-        const res = await fetch("/api/zones");
-        const json = await res.json();
-        if (json.success && json.data.length > 0) {
-          setZones(json.data);
-          setSelectedZone(json.data[0]);
-        }
-      } catch (err) {
-        console.error("Failed to load market zones:", err);
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch initial market zones
+  const loadZones = useCallback(async () => {
+    setFetchError("");
+    try {
+      const res = await fetch("/api/zones");
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data?.length) {
+        throw new Error(json.error?.message || "Could not load market hubs.");
       }
+      setZones(json.data);
+      setSelectedZone((prev) => prev || json.data[0]);
+    } catch (err) {
+      setFetchError(err instanceof Error ? err.message : "Failed to connect to Bhavrik market hubs.");
     }
-    loadZones();
   }, []);
 
-  // Fetch items whenever selected zone or search query changes
-  const fetchItems = async () => {
-    if (!selectedZone) return;
-    setIsLoading(true);
+  useEffect(() => {
+    loadZones();
+  }, [loadZones]);
 
-    try {
-      const params = new URLSearchParams();
-      params.set("zone", selectedZone.slug);
-      if (searchQuery.trim()) params.set("query", searchQuery.trim());
-      if (selectedCategory !== "all") params.set("category", selectedCategory);
+  const fetchItems = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!selectedZone) return;
+      setIsLoading(true);
+      setFetchError("");
 
-      const res = await fetch(`/api/items?${params.toString()}`);
-      const json = await res.json();
+      try {
+        const params = new URLSearchParams();
+        params.set("zone", selectedZone.slug);
+        if (debouncedQuery.trim()) params.set("query", debouncedQuery.trim());
+        if (selectedCategory !== "all") params.set("category", selectedCategory);
 
-      if (json.success) {
+        const res = await fetch(`/api/items?${params.toString()}`, { signal });
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+          throw new Error(json.error?.message || "Failed to load local quotes.");
+        }
+
         setItems(json.data.items);
         setCategories(json.data.categories);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setFetchError(err instanceof Error ? err.message : "Unable to sync live rates.");
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
       }
-    } catch (err) {
-      console.error("Failed to fetch items:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    [selectedZone, selectedCategory, debouncedQuery]
+  );
 
   useEffect(() => {
-    if (selectedZone) {
-      fetchItems();
-    }
-  }, [selectedZone, selectedCategory, searchQuery]);
+    if (!selectedZone) return;
+    const controller = new AbortController();
+    fetchItems(controller.signal);
+    return () => controller.abort();
+  }, [selectedZone, fetchItems]);
 
   if (!selectedZone) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#090d16] text-slate-300">
-        <div className="flex items-center gap-2 font-mono text-sm">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-          <span>Connecting to Indian Tech Mandis...</span>
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-[#090d16] text-slate-300 p-4">
+        {fetchError ? (
+          <div className="max-w-sm text-center space-y-3 p-6 rounded-2xl bg-slate-900 border border-red-500/30">
+            <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto" />
+            <p className="text-sm text-slate-200 font-medium">{fetchError}</p>
+            <button
+              onClick={loadZones}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry Connection</span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 font-mono text-sm">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+            <span>Connecting to Indian Tech Mandis...</span>
+          </div>
+        )}
       </div>
     );
   }
@@ -93,7 +130,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col pb-24 sm:pb-12">
-      {/* Navigation Header */}
       <Header
         zones={zones}
         selectedZone={selectedZone}
@@ -126,7 +162,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Local Market Trap Charge Notice */}
           <TrapWarningCard note={selectedZone.commonTrapNote} zoneName={selectedZone.name} />
         </section>
 
@@ -136,18 +171,18 @@ export default function HomePage() {
             <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              aria-label="Search market hardware"
               placeholder="Search RTX 4060, Ryzen 7600X, 1TB NVMe, Crucial RAM..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-inner"
+              className="w-full min-h-[48px] pl-11 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-inner"
             />
           </div>
 
-          {/* Category Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
             <button
               onClick={() => setSelectedCategory("all")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === "all"
                   ? "bg-emerald-600 text-white shadow-md shadow-emerald-950/40"
                   : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200"
@@ -159,7 +194,7 @@ export default function HomePage() {
               <button
                 key={cat.slug}
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   selectedCategory === cat.slug
                     ? "bg-emerald-600 text-white shadow-md shadow-emerald-950/40"
                     : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200"
@@ -170,6 +205,19 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        {/* Inline Error State */}
+        {fetchError && (
+          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-xs flex items-center justify-between gap-3">
+            <span>{fetchError}</span>
+            <button
+              onClick={() => fetchItems()}
+              className="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Live Items Grid */}
         <section className="space-y-3">
@@ -184,7 +232,7 @@ export default function HomePage() {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-48 rounded-2xl bg-slate-900/50 animate-pulse border border-slate-800/80" />
+                <div key={n} className="h-56 rounded-2xl bg-slate-900/50 animate-pulse border border-slate-800/80" />
               ))}
             </div>
           ) : items.length > 0 ? (
@@ -193,6 +241,7 @@ export default function HomePage() {
                 <PriceCorridorCard
                   key={item.id}
                   itemSlug={item.slug}
+                  zoneSlug={selectedZone.slug}
                   name={item.name}
                   brand={item.brand}
                   categoryName={item.categoryName}
@@ -213,7 +262,7 @@ export default function HomePage() {
                   setSearchQuery("");
                   setSelectedCategory("all");
                 }}
-                className="mt-2 text-xs text-emerald-400 hover:underline"
+                className="mt-2 text-xs text-emerald-400 hover:underline cursor-pointer"
               >
                 Clear all filters
               </button>

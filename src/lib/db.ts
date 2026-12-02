@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { MarketZone, Shop, Category, Item, PriceReport, ComputedPriceBand, RapidReportInput } from "@/types";
@@ -20,7 +21,6 @@ const DB_FILE = path.join(DATA_DIR, "bhavrik.db.json");
 /**
  * Bhavrik Data Repository Singleton
  * Provides instant in-memory query performance with persistent JSON backup.
- * 100% resilient across dev, production, and cold-starts.
  */
 class BhavrikRepository {
   private store: DatabaseStore;
@@ -34,7 +34,7 @@ class BhavrikRepository {
       if (fs.existsSync(DB_FILE)) {
         const raw = fs.readFileSync(DB_FILE, "utf-8");
         const parsed = JSON.parse(raw);
-        if (parsed.items && parsed.priceReports) {
+        if (Array.isArray(parsed.items) && Array.isArray(parsed.priceReports)) {
           return parsed;
         }
       }
@@ -55,6 +55,9 @@ class BhavrikRepository {
   }
 
   private saveStore(storeToSave: DatabaseStore = this.store): void {
+    if (process.env.VITEST) {
+      return;
+    }
     try {
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -64,8 +67,6 @@ class BhavrikRepository {
       console.warn("Could not persist data/bhavrik.db.json (running in-memory):", err);
     }
   }
-
-  // --- Read Operations ---
 
   public getMarketZones(): MarketZone[] {
     return [...this.store.marketZones];
@@ -95,7 +96,10 @@ class BhavrikRepository {
     if (query && query.trim()) {
       const q = query.toLowerCase().trim();
       filtered = filtered.filter(
-        (i) => i.name.toLowerCase().includes(q) || i.brand.toLowerCase().includes(q) || (i.modelNumber && i.modelNumber.toLowerCase().includes(q))
+        (i) =>
+          i.name.toLowerCase().includes(q) ||
+          i.brand.toLowerCase().includes(q) ||
+          (i.modelNumber && i.modelNumber.toLowerCase().includes(q))
       );
     }
 
@@ -122,7 +126,6 @@ class BhavrikRepository {
     const category = this.store.categories.find((c) => c.id === item.categoryId);
     const corridor = computePriceCorridor(item.id, targetZone.id, this.store.priceReports, item.standardGSTRate);
 
-    // Get recent quotes in this zone
     const reports = this.store.priceReports
       .filter((r) => r.itemId === item.id && r.marketZoneId === targetZone.id && !r.isOutlier)
       .sort((a, b) => new Date(b.reportedAt).getTime() - new Date(a.reportedAt).getTime())
@@ -150,24 +153,24 @@ class BhavrikRepository {
     };
   }
 
-  // --- Write Operations ---
-
   public addReport(input: RapidReportInput): { report: PriceReport; corridor: ComputedPriceBand } {
     const item = this.store.items.find((i) => i.slug === input.itemSlug);
     if (!item) {
       throw new Error(`Item with slug '${input.itemSlug}' not found.`);
     }
 
-    const zone = this.store.marketZones.find((z) => z.slug === input.zoneSlug) || this.store.marketZones[0];
+    const zone = this.store.marketZones.find((z) => z.slug === input.zoneSlug);
+    if (!zone) {
+      throw new Error(`Market zone '${input.zoneSlug}' not found.`);
+    }
 
-    // Find or create shop
     let shop = this.store.shops.find(
       (s) => s.marketZoneId === zone.id && s.name.toLowerCase() === input.shopName.toLowerCase()
     );
 
     if (!shop) {
       shop = {
-        id: `shop-${Date.now()}`,
+        id: `shop-${crypto.randomUUID()}`,
         marketZoneId: zone.id,
         name: input.shopName,
         buildingOrBlock: `${zone.name} Plaza`,
@@ -178,16 +181,15 @@ class BhavrikRepository {
       this.store.shops.push(shop);
     }
 
-    // Validate bounds & detect anomalies
-    const validation = validatePriceBounds(input.basePrice, item.typicalMsrp);
-
-    // Calculate final tax price
     const finalPrice = input.includesGst
       ? input.basePrice
       : Math.round(input.basePrice * (1 + item.standardGSTRate / 100));
 
+    const validation = validatePriceBounds(finalPrice, item.typicalMsrp);
+    const nowIso = new Date().toISOString();
+
     const newReport: PriceReport = {
-      id: `rep-${Date.now()}`,
+      id: `rep-${crypto.randomUUID()}`,
       itemId: item.id,
       shopId: shop.id,
       marketZoneId: zone.id,
@@ -203,8 +205,8 @@ class BhavrikRepository {
       freshnessScore: 1.0,
       corroborationScore: 0.8,
       isOutlier: validation.isOutlier,
-      reportedAt: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
+      reportedAt: nowIso,
+      createdAt: nowIso,
     };
 
     this.store.priceReports.unshift(newReport);
@@ -219,7 +221,6 @@ class BhavrikRepository {
   }
 }
 
-// Global Singleton
 const globalForBhavrik = global as unknown as { bhavrikRepo?: BhavrikRepository };
 export const db = globalForBhavrik.bhavrikRepo || new BhavrikRepository();
 if (process.env.NODE_ENV !== "production") {

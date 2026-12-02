@@ -77,6 +77,7 @@ export interface ComputedPriceBand {
   confidenceGrade: ConfidenceGrade;
   freshnessPercentage: number;
   lastVerifiedMinutesAgo: number;
+  latestStockStatus?: StockStatus;
 }
 
 export interface CounterChecklistItem {
@@ -100,6 +101,7 @@ export interface RapidReportInput {
 export interface OCRResult {
   detectedShop?: string;
   detectedItem?: string;
+  detectedItemSlug?: string;
   extractedTotal?: number;
   extractedGst?: number;
   confidence: number;

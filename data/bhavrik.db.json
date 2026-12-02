@@ -212,8 +212,8 @@
       "freshnessScore": 0.98,
       "corroborationScore": 0.95,
       "isOutlier": false,
-      "reportedAt": "2026-11-28T06:13:04.654Z",
-      "createdAt": "2026-11-28T06:13:04.654Z"
+      "reportedAt": "2026-12-02T04:17:44.635Z",
+      "createdAt": "2026-12-02T04:17:44.635Z"
     },
     {
       "id": "rep-np-2",
@@ -231,8 +231,8 @@
       "freshnessScore": 0.95,
       "corroborationScore": 0.9,
       "isOutlier": false,
-      "reportedAt": "2026-11-28T03:43:04.654Z",
-      "createdAt": "2026-11-28T03:43:04.654Z"
+      "reportedAt": "2026-12-02T01:47:44.635Z",
+      "createdAt": "2026-12-02T01:47:44.635Z"
     },
     {
       "id": "rep-np-3",
@@ -250,8 +250,8 @@
       "freshnessScore": 0.88,
       "corroborationScore": 0.85,
       "isOutlier": false,
-      "reportedAt": "2026-11-27T19:43:04.654Z",
-      "createdAt": "2026-11-27T19:43:04.654Z"
+      "reportedAt": "2026-12-01T17:47:44.635Z",
+      "createdAt": "2026-12-01T17:47:44.635Z"
     },
     {
       "id": "rep-lr-1",
@@ -269,8 +269,8 @@
       "freshnessScore": 0.96,
       "corroborationScore": 0.92,
       "isOutlier": false,
-      "reportedAt": "2026-11-28T04:43:04.654Z",
-      "createdAt": "2026-11-28T04:43:04.654Z"
+      "reportedAt": "2026-12-02T02:47:44.635Z",
+      "createdAt": "2026-12-02T02:47:44.635Z"
     },
     {
       "id": "rep-np-cpu-1",
@@ -288,8 +288,8 @@
       "freshnessScore": 0.97,
       "corroborationScore": 0.95,
       "isOutlier": false,
-      "reportedAt": "2026-11-28T05:43:04.654Z",
-      "createdAt": "2026-11-28T05:43:04.654Z"
+      "reportedAt": "2026-12-02T03:47:44.635Z",
+      "createdAt": "2026-12-02T03:47:44.635Z"
     },
     {
       "id": "rep-sp-ssd-1",
@@ -307,8 +307,122 @@
       "freshnessScore": 0.95,
       "corroborationScore": 0.9,
       "isOutlier": false,
-      "reportedAt": "2026-11-28T02:43:04.654Z",
-      "createdAt": "2026-11-28T02:43:04.654Z"
+      "reportedAt": "2026-12-02T00:47:44.635Z",
+      "createdAt": "2026-12-02T00:47:44.635Z"
+    },
+    {
+      "id": "rep-np-ssd-1",
+      "itemId": "item-samsung-980pro-1tb",
+      "shopId": "shop-computer-empire",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 7288,
+      "finalPriceWithTax": 8600,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 0,
+      "stockStatus": "LOW_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.96,
+      "corroborationScore": 0.88,
+      "isOutlier": false,
+      "reportedAt": "2026-12-02T03:17:44.635Z",
+      "createdAt": "2026-12-02T03:17:44.635Z"
+    },
+    {
+      "id": "rep-np-ssd-2",
+      "itemId": "item-samsung-980pro-1tb",
+      "shopId": "shop-cost-to-cost",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 7415,
+      "finalPriceWithTax": 8750,
+      "includesGst": true,
+      "cashDiscountGiven": true,
+      "cardSurchargeFee": 0,
+      "stockStatus": "LOW_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.91,
+      "corroborationScore": 0.9,
+      "isOutlier": false,
+      "reportedAt": "2026-12-01T23:47:44.635Z",
+      "createdAt": "2026-12-01T23:47:44.635Z"
+    },
+    {
+      "id": "rep-np-ram-1",
+      "itemId": "item-crucial-ddr5-16gb",
+      "shopId": "shop-cost-to-cost",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 3559,
+      "finalPriceWithTax": 4200,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 0,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.97,
+      "corroborationScore": 0.94,
+      "isOutlier": false,
+      "reportedAt": "2026-12-02T03:59:44.635Z",
+      "createdAt": "2026-12-02T03:59:44.635Z"
+    },
+    {
+      "id": "rep-lr-ram-1",
+      "itemId": "item-crucial-ddr5-16gb",
+      "shopId": "shop-prime-abgb",
+      "marketZoneId": "zone-lamington-road",
+      "basePrice": 3644,
+      "finalPriceWithTax": 4300,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 1.5,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.94,
+      "corroborationScore": 0.91,
+      "isOutlier": false,
+      "reportedAt": "2026-12-02T01:47:44.635Z",
+      "createdAt": "2026-12-02T01:47:44.635Z"
+    },
+    {
+      "id": "rep-np-board-1",
+      "itemId": "item-gigabyte-b650m",
+      "shopId": "shop-smc-delhi",
+      "marketZoneId": "zone-nehru-place",
+      "basePrice": 9152,
+      "finalPriceWithTax": 10800,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 2,
+      "stockStatus": "CHECK_FIRST",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.86,
+      "corroborationScore": 0.84,
+      "isOutlier": false,
+      "reportedAt": "2026-12-01T19:47:44.635Z",
+      "createdAt": "2026-12-01T19:47:44.635Z"
+    },
+    {
+      "id": "rep-sp-board-1",
+      "itemId": "item-gigabyte-b650m",
+      "shopId": "shop-golchha",
+      "marketZoneId": "zone-sp-road",
+      "basePrice": 9280,
+      "finalPriceWithTax": 10950,
+      "includesGst": true,
+      "cashDiscountGiven": false,
+      "cardSurchargeFee": 0,
+      "stockStatus": "IN_STOCK",
+      "isSealedPack": true,
+      "hasTaxInvoice": true,
+      "freshnessScore": 0.92,
+      "corroborationScore": 0.89,
+      "isOutlier": false,
+      "reportedAt": "2026-12-02T00:47:44.635Z",
+      "createdAt": "2026-12-02T00:47:44.635Z"
     }
   ]
 }

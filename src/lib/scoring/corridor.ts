@@ -4,6 +4,7 @@ import { filterIqrOutliers } from "./anomaly";
 
 /**
  * Computes the Ground Truth Price Corridor (भाव) from verified reports.
+ * Applies IQR outlier filtering before computing the freshness-weighted median.
  */
 export function computePriceCorridor(
   itemId: string,
@@ -11,8 +12,9 @@ export function computePriceCorridor(
   reports: PriceReport[],
   standardGSTRate: number = 18.0
 ): ComputedPriceBand {
-  // 1. Filter out flagged troll/outlier reports
-  const validReports = reports.filter((r) => !r.isOutlier && r.itemId === itemId && r.marketZoneId === marketZoneId);
+  const validReports = reports.filter(
+    (r) => !r.isOutlier && r.itemId === itemId && r.marketZoneId === marketZoneId
+  );
 
   if (validReports.length === 0) {
     return {
@@ -27,25 +29,29 @@ export function computePriceCorridor(
       confidenceGrade: "STALE",
       freshnessPercentage: 0,
       lastVerifiedMinutesAgo: 9999,
+      latestStockStatus: undefined,
     };
   }
 
-  // 2. Extract final normalized price (with tax if invoiced, or base price)
+  // Filter statistical IQR outliers before computing corridor bounds and weighted median
   const normalizedPrices = validReports.map((r) => r.finalPriceWithTax || r.basePrice);
   const cleanPrices = filterIqrOutliers(normalizedPrices);
+  const minClean = Math.min(...cleanPrices);
+  const maxClean = Math.max(...cleanPrices);
 
-  // 3. Compute weighted median using freshness scores
-  const weightedList: { price: number; weight: number }[] = validReports
+  const inlierReports = validReports.filter((r) => {
+    const p = r.finalPriceWithTax || r.basePrice;
+    return p >= minClean && p <= maxClean;
+  });
+
+  const weightedList = inlierReports
     .map((r) => ({
       price: r.finalPriceWithTax || r.basePrice,
       weight: calculateFreshnessWeight(r.reportedAt),
     }))
     .sort((a, b) => a.price - b.price);
 
-  let totalWeight = 0;
-  for (const item of weightedList) {
-    totalWeight += item.weight;
-  }
+  const totalWeight = weightedList.reduce((acc, item) => acc + item.weight, 0);
 
   let cumulativeWeight = 0;
   let medianPrice = cleanPrices[Math.floor(cleanPrices.length / 2)];
@@ -58,20 +64,12 @@ export function computePriceCorridor(
     }
   }
 
-  const minVerifiedPrice = Math.min(...cleanPrices);
-  const maxVerifiedPrice = Math.max(...cleanPrices);
-
-  // 4. Calculate cash (pre-tax quote) vs GST Invoice total
   const cashExpectedPrice = Math.round(medianPrice / (1 + standardGSTRate / 100));
   const gstInvoicePrice = Math.round(medianPrice);
 
-  // 5. Determine Confidence Grade
-  // High: 3+ reports, most recent < 24h
-  // Medium: 1-2 reports, recent < 72h
-  // Stale: older than 7 days
-  const mostRecentReport = validReports.reduce((latest, current) => {
+  const mostRecentReport = inlierReports.reduce((latest, current) => {
     return new Date(current.reportedAt) > new Date(latest.reportedAt) ? current : latest;
-  }, validReports[0]);
+  }, inlierReports[0]);
 
   const minutesAgo = Math.max(
     0,
@@ -81,23 +79,24 @@ export function computePriceCorridor(
   const topFreshness = calculateFreshnessWeight(mostRecentReport.reportedAt);
 
   let confidenceGrade: ConfidenceGrade = "STALE";
-  if (validReports.length >= 3 && topFreshness >= 0.6) {
+  if (inlierReports.length >= 3 && topFreshness >= 0.6) {
     confidenceGrade = "HIGH";
-  } else if (validReports.length >= 1 && topFreshness >= 0.3) {
+  } else if (inlierReports.length >= 1 && topFreshness >= 0.3) {
     confidenceGrade = "MEDIUM";
   }
 
   return {
     itemId,
     marketZoneId,
-    minVerifiedPrice,
+    minVerifiedPrice: minClean,
     medianPrice,
-    maxVerifiedPrice,
+    maxVerifiedPrice: maxClean,
     cashExpectedPrice,
     gstInvoicePrice,
-    activeReportCount: validReports.length,
+    activeReportCount: inlierReports.length,
     confidenceGrade,
     freshnessPercentage: Math.round(topFreshness * 100),
     lastVerifiedMinutesAgo: minutesAgo,
+    latestStockStatus: mostRecentReport.stockStatus,
   };
 }
