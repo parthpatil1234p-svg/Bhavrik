@@ -15,6 +15,10 @@
 /.next/
 /out/
 
+# Playwright artifacts
+/test-results/
+/playwright-report/
+
 # Production build artifacts
 /build
 /dist

@@ -1,0 +1,16 @@
+{
+  "name": "Bhavrik — Local Market Price & Stock Reality Check",
+  "short_name": "Bhavrik",
+  "description": "Freshness-weighted walk-in market quotes, GST breakdown, and counter checklists for physical electronics hubs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

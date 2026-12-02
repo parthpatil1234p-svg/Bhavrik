@@ -133,8 +133,9 @@ export function CounterShieldModal({
 
         {/* Unlocked Protection Status / Dismiss */}
         {allChecked ? (
-          <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-center mb-4 text-emerald-300 text-xs font-bold animate-in zoom-in-95">
-            100% Counter-Protected! You are safe to pay the shopkeeper.
+          <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-center mb-4 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 animate-in zoom-in-95">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Counter-Protected. Verified and safe to pay.</span>
           </div>
         ) : (
           <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-center mb-4 text-amber-300 text-[11px]">

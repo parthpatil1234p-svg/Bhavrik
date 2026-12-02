@@ -153,11 +153,11 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-2xl md:text-4xl font-display font-extrabold text-white tracking-tight leading-tight">
-                Walk-In Reality Check for Real Market Buyers
+                Check Real Mandi Prices Before You Walk In
               </h1>
 
               <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-                Online stores hide physical stockouts, and shops quote pre-tax verbal estimates. Bhavrik gives you crowd-corroborated ground truth rates before stepping out and at the shop counter.
+                Online listings miss shop stockouts and verbal quotes that leave out 18% GST. See what buyers actually paid today across Nehru Place, Lamington Road, and SP Road.
               </p>
             </div>
           </div>

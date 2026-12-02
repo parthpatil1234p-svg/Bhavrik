@@ -1,0 +1,21 @@
+# Bhavrik (भाव-rik)
+
+> Local Price & Availability Reality Check for Walk-In Buyers at Physical Electronics Markets.
+
+## Core Capabilities
+- **Freshness-Weighted Quotes:** Exponential time-decay scoring (`e^(-0.015 * hours)`) prioritizes today's walk-in counter prices over stale listings.
+- **Cash vs. 18% GST Transparency:** Separates verbal pre-tax cash estimates from official GST-billed prices required for OEM warranty claims.
+- **Outlier & Troll Filtering:** Hard bounds (₹50–₹10,00,000) plus IQR statistical filtering prevent bait or spam entries from distorting median rates.
+- **At-Counter Defense Checklist:** 3-step verification before payment (GST invoice check, factory tamper-evident seal check, UPI vs. card swipe surcharge check).
+
+## Supported Market Hubs
+- Nehru Place (New Delhi) — `/item/<slug>?zone=nehru-place`
+- Lamington Road (Mumbai) — `/item/<slug>?zone=lamington-road`
+- SP Road (Bengaluru) — `/item/<slug>?zone=sp-road`
+
+## Tracked Items
+- GeForce RTX 4060 Twin Edge 8GB GDDR6: `/item/geforce-rtx-4060-8gb`
+- Ryzen 5 7600X Processor: `/item/amd-ryzen-5-7600x`
+- Samsung 980 PRO 1TB NVMe SSD: `/item/samsung-980-pro-1tb-nvme`
+- Crucial 16GB DDR5 4800MHz RAM: `/item/crucial-16gb-ddr5-4800mhz`
+- Gigabyte B650M Gaming WiFi Motherboard: `/item/gigabyte-b650m-gaming-wifi`
