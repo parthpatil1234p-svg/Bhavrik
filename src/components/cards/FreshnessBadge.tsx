@@ -20,22 +20,23 @@ export function FreshnessBadge({ score, minutesAgo, className }: FreshnessBadgeP
 
   return (
     <div
+      data-slot="freshness-badge"
       className={cn(
-        "inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono border backdrop-blur-sm",
+        "inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-mono border backdrop-blur-sm whitespace-nowrap",
         badge.colorClass,
         className
       )}
     >
-      <span className="relative flex h-2 w-2">
+      <span className="relative flex size-2">
         {score >= 0.8 && (
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
         )}
         <span
           className={cn(
-            "relative inline-flex rounded-full h-2 w-2",
+            "relative inline-flex rounded-full size-2",
             score >= 0.8 ? "bg-emerald-400" : score >= 0.5 ? "bg-amber-400" : "bg-slate-400"
           )}
-        ></span>
+        />
       </span>
       <span>
         {badge.percentage}% Fresh • {formattedTime}

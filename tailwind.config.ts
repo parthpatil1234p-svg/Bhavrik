@@ -10,34 +10,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        canvas: "var(--bg-canvas)",
+        surface: "var(--bg-surface)",
+        well: "var(--bg-well)",
+        hairline: "var(--border-hairline)",
+        foreground: "var(--text-primary)",
+        muted: "var(--text-muted)",
         bhav: {
-          emerald: "#059669",
-          "emerald-light": "#10b981",
-          amber: "#f59e0b",
-          danger: "#ef4444",
-          surface: "#0b0f19",
-          card: "#111827",
-          border: "#1f293d",
-          muted: "#94a3b8"
-        }
+          emerald: "var(--accent-emerald-strong)",
+          "emerald-light": "var(--accent-emerald)",
+          amber: "var(--accent-amber)",
+          danger: "var(--accent-danger)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-nunito)", "system-ui", "sans-serif"],
         display: ["var(--font-rubik)", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "monospace"]
+        mono: ["var(--font-jetbrains)", "monospace"],
+      },
+      boxShadow: {
+        card: "var(--shadow-card)",
       },
       animation: {
         "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "laser-scan": "laserScan 2.5s ease-in-out infinite"
+        "laser-scan": "laserScan 1.6s ease-in-out infinite",
       },
       keyframes: {
         laserScan: {
-          "0%, 100%": { transform: "translateY(0%)", opacity: "0.2" },
-          "50%": { transform: "translateY(100%)", opacity: "0.9" }
-        }
-      }
+          "0%, 100%": { transform: "translateY(0%)", opacity: "0.25" },
+          "50%": { transform: "translateY(280%)", opacity: "0.95" },
+        },
+      },
     },
   },
   plugins: [],

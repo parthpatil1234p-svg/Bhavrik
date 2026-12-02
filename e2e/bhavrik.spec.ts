@@ -19,6 +19,8 @@ test.describe("Bhavrik End-to-End Walk-In Flows", () => {
     ).toBeVisible();
     await expect(page.getByText("5 items tracked")).toBeVisible();
     await expect(page.getByText("Low Stock (1-2 Left)")).toBeVisible();
+    await expect(page.getByText("Live Quotes")).toBeVisible();
+    await expect(page.getByText("Card Swipe Trap")).toBeVisible();
 
     // Switch market zone to Lamington Road
     const zoneLoaded = page.waitForResponse(

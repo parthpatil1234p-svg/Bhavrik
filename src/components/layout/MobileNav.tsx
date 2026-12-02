@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Zap, Shield, Search, Home } from "lucide-react";
+import { Zap, Search, Home } from "lucide-react";
 
 interface MobileNavProps {
   onOpenReport: () => void;
@@ -10,33 +10,37 @@ interface MobileNavProps {
 
 export function MobileNav({ onOpenReport, onScrollToSearch }: MobileNavProps) {
   return (
-    <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090d16]/95 backdrop-blur-xl border-t border-slate-800/90 px-4 py-2 pb-5">
+    <nav
+      data-slot="mobile-nav"
+      aria-label="Mobile quick actions"
+      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas/95 backdrop-blur-xl border-t border-hairline px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+    >
       <div className="flex items-center justify-around max-w-md mx-auto">
-        {/* Home */}
         <button
+          type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex flex-col items-center gap-1 text-slate-400 hover:text-emerald-400 transition-colors p-2"
+          className="min-w-[56px] min-h-[44px] flex flex-col items-center justify-center gap-1 text-muted hover:text-bhav-emerald-light transition-colors rounded-lg cursor-pointer"
         >
-          <Home className="w-5 h-5" />
-          <span className="text-[10px] font-medium">Bhavrik</span>
+          <Home className="size-5" />
+          <span className="text-[11px] font-medium leading-none">Bhavrik</span>
         </button>
 
-        {/* Center Primary Action: 10-Second Field Report */}
         <button
+          type="button"
           onClick={onOpenReport}
-          className="relative -top-4 flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-400 text-white shadow-xl shadow-emerald-500/30 border-2 border-[#090d16] active:scale-95 transition-transform"
+          className="relative -top-4 flex items-center justify-center size-14 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-400 text-white shadow-xl shadow-emerald-950/60 border-2 border-canvas active:scale-95 transition-transform cursor-pointer"
           aria-label="Submit Price Report"
         >
-          <Zap className="w-7 h-7 fill-white" />
+          <Zap className="size-6 fill-white" />
         </button>
 
-        {/* Search */}
         <button
+          type="button"
           onClick={onScrollToSearch}
-          className="flex flex-col items-center gap-1 text-slate-400 hover:text-emerald-400 transition-colors p-2"
+          className="min-w-[56px] min-h-[44px] flex flex-col items-center justify-center gap-1 text-muted hover:text-bhav-emerald-light transition-colors rounded-lg cursor-pointer"
         >
-          <Search className="w-5 h-5" />
-          <span className="text-[10px] font-medium">Search</span>
+          <Search className="size-5" />
+          <span className="text-[11px] font-medium leading-none">Search</span>
         </button>
       </div>
     </nav>
